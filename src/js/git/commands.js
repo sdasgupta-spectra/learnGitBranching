@@ -596,7 +596,8 @@ var commandConfig = {
     description: 'Join two or more development histories together',
     options: [
       '--no-ff',
-      '--squash'
+      '--squash',
+      '--ff-only'
     ],
     execute: function(engine, command) {
       var commandOptions = command.getOptionsMap();
@@ -607,7 +608,8 @@ var commandConfig = {
         generalArgs[0],
         {
           noFF: !!commandOptions['--no-ff'],
-          squash: !!commandOptions['--squash']
+          squash: !!commandOptions['--squash'],
+          ffOnly: !!commandOptions['--ff-only']
         }
       );
 

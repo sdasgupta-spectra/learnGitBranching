@@ -298,6 +298,19 @@ describe('Git', function() {
     );
   });
 
+  it('if --ff-only is specified on a fast-forwardable merge, succeeds', function() {
+    return expectTreeAsync(
+      'git commit; go -b side; git commit; go main; git merge side --ff-only',
+      '{"branches":{"main":{"target":"C3","id":"main","remoteTrackingBranchID":null},"side":{"target":"C3","id":"side","remoteTrackingBranchID":null}},"commits":{"C0":{"parents":[],"id":"C0","rootCommit":true},"C1":{"parents":["C0"],"id":"C1"},"C2":{"parents":["C1"],"id":"C2"},"C3":{"parents":["C2"],"id":"C3"}},"HEAD":{"target":"main","id":"HEAD"}}'
+    );
+  });
+
+  it('if --ff-only is specified on a non-fast-forwardable merge, fails', function() {
+    return runCommand('git commit; go -b side HEAD~1; git commit; go main; git commit; git merge side --ff-only', function(commandMsg) {
+      expect(commandMsg).toBe('fatal: Not possible to fast-forward, aborting.');
+    });
+  });
+
   it('makes a tag', function() {
     return expectTreeAsync(
       'git tag v1',

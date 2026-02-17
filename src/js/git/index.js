@@ -2508,7 +2508,16 @@ GitEngine.prototype.merge = function(targetSource, options) {
     });
   }
 
-  if (this.isUpstreamOf(currentLocation, targetSource) && !options.noFF && !options.squash) {
+  var canFastForward = this.isUpstreamOf(currentLocation, targetSource);
+
+  // if --ff-only is specified, we can only merge if fast-forward is possible
+  if (options.ffOnly && !canFastForward) {
+    throw new GitError({
+      msg: intl.todo('fatal: Not possible to fast-forward, aborting.')
+    });
+  }
+
+  if (canFastForward && !options.noFF && !options.squash) {
     // just set the target of this current location to the source
     this.setTargetLocation(currentLocation, this.getCommitFromRef(targetSource));
     // get fresh animation to happen

@@ -2717,6 +2717,48 @@ GitEngine.prototype.deleteBranch = function(branch) {
   }
 };
 
+GitEngine.prototype.renameBranch = function(oldName, newName) {
+  // Validate old branch exists
+  var branch = this.resolveID(oldName);
+  
+  if (branch.get('type') !== 'branch') {
+    throw new GitError({
+      msg: intl.todo(oldName + ' is not a branch')
+    });
+  }
+  
+  // Don't allow renaming remote branches
+  if (branch.getIsRemote()) {
+    throw new GitError({
+      msg: intl.str('git-error-remote-branch')
+    });
+  }
+  
+  // Validate new branch name
+  newName = this.validateBranchName(newName);
+  
+  // Check if new name already exists
+  if (this.doesRefExist(newName)) {
+    throw new GitError({
+      msg: intl.str('bad-branch-name', { branch: newName })
+    });
+  }
+  
+  // Remove old ref
+  delete this.refs[branch.get('id')];
+  
+  // Update branch id
+  branch.set('id', newName);
+  
+  // Add new ref
+  this.refs[newName] = branch;
+  
+  // Trigger visual update
+  if (branch.get('visBranch')) {
+    branch.get('visBranch').updateName();
+  }
+};
+
 GitEngine.prototype.crappyUnescape = function(str) {
   return str.replace(/&#x27;/g, "'").replace(/&#x2F;/g, "/");
 };

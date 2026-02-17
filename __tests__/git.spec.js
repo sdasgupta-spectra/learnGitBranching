@@ -200,6 +200,20 @@ describe('Git', function() {
     );
   });
 
+  it('Renames branches with -m option', function() {
+    return expectTreeAsync(
+      'git branch side; git branch -m side newSide',
+      '{"branches":{"main":{"target":"C1","id":"main"},"newSide":{"target":"C1","id":"newSide"}},"commits":{"C0":{"parents":[],"id":"C0","rootCommit":true},"C1":{"parents":["C0"],"id":"C1"}},"HEAD":{"target":"main","id":"HEAD"}}'
+    );
+  });
+
+  it('Renames current branch with -m option (single argument)', function() {
+    return expectTreeAsync(
+      'git branch -m renamed',
+      '{"branches":{"renamed":{"target":"C1","id":"renamed"}},"commits":{"C0":{"parents":[],"id":"C0","rootCommit":true},"C1":{"parents":["C0"],"id":"C1"}},"HEAD":{"target":"renamed","id":"HEAD"}}'
+    );
+  });
+
   it('Amends commits', function() {
     return expectTreeAsync(
       'git commit --amend',

@@ -461,14 +461,47 @@ var commandConfig = {
       '-a',
       '-r',
       '-u',
-      '--contains'
+      '--contains',
+      '-m',
+      '-M'
     ],
     execute: function(engine, command) {
       var commandOptions = command.getOptionsMap();
       var generalArgs = command.getGeneralArgs();
 
       var args = null;
-      // handle deletion first
+      
+      // handle rename first
+      if (commandOptions['-m'] || commandOptions['-M']) {
+        var renameArgs = commandOptions['-m'] || commandOptions['-M'];
+        renameArgs = renameArgs.concat(generalArgs);
+        
+        // git branch -m [<oldbranch>] <newbranch>
+        // If only one arg, rename current branch
+        var oldName, newName;
+        if (renameArgs.length === 1) {
+          // Rename current branch
+          var currentBranch = engine.HEAD.get('target');
+          if (currentBranch.get('type') !== 'branch') {
+            throw new GitError({
+              msg: intl.todo('HEAD is detached, cannot rename current branch')
+            });
+          }
+          oldName = currentBranch.get('id');
+          newName = renameArgs[0];
+        } else if (renameArgs.length === 2) {
+          // Rename specified branch
+          oldName = renameArgs[0];
+          newName = renameArgs[1];
+        } else {
+          command.validateArgBounds(renameArgs, 1, 2, '-m');
+        }
+        
+        engine.renameBranch(oldName, newName);
+        return;
+      }
+      
+      // handle deletion
       if (commandOptions['-d'] || commandOptions['-D']) {
         var names = commandOptions['-d'] || commandOptions['-D'];
         names = names.concat(generalArgs);
